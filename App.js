@@ -22,12 +22,20 @@ const colors = ['#38bdf8', '#a78bfa', '#34d399', '#fb7185', '#fbbf24', '#2dd4bf'
 
 const icons = { SSC: '🎓', HSC: '🏛️', 'বিজ্ঞান': '🔬', 'মানবিক': '🌍', 'ব্যবসায় শিক্ষা': '💼' };
 
+const sections = ['নোট', 'MCQ', 'CQ', 'বোর্ড প্রশ্ন', 'টেস্ট প্রশ্ন'];
+
+const sectionIcons = { 'নোট': '📘', MCQ: '✅', CQ: '✍️', 'বোর্ড প্রশ্ন': '🏆', 'টেস্ট প্রশ্ন': '📝' };
+
 export default function App() {
   const [level, setLevel] = useState(null);
   const [group, setGroup] = useState(null);
+  const [subject, setSubject] = useState(null);
+  const [section, setSection] = useState(null);
 
   const goBack = () => {
-    if (group) setGroup(null);
+    if (section) setSection(null);
+    else if (subject) setSubject(null);
+    else if (group) setGroup(null);
     else setLevel(null);
   };
 
@@ -38,7 +46,7 @@ export default function App() {
       return true;
     });
     return () => sub.remove();
-  }, [level, group]);
+  }, [level, group, subject, section]);
 
   let items = ['SSC', 'HSC'];
   let choose = setLevel;
@@ -53,9 +61,19 @@ export default function App() {
       const two = level === 'HSC' ? name !== 'আইসিটি' : name === 'বাংলা' || name === 'ইংরেজি';
       return two ? [name + ' ১ম পত্র', name + ' ২য় পত্র'] : [name];
     });
-    choose = null;
+    choose = setSubject;
     heading = level + ' • ' + group;
   }
+  if (subject) {
+    items = sections;
+    choose = setSection;
+    heading = subject;
+  }
+  if (section) {
+    items = [];
+    heading = subject + ' • ' + section;
+  }
+  const grid = group && !subject;
 
   return (
     <View style={s.screen}>
@@ -80,17 +98,18 @@ export default function App() {
               <Pressable
                 key={item}
                 onPress={() => choose && choose(item)}
-                style={({ pressed }) => [s.card, group ? s.half : s.full, pressed && s.pressed]}
+                style={({ pressed }) => [s.card, grid ? s.half : s.full, pressed && s.pressed]}
               >
                 <View style={[s.icon, { backgroundColor: color + '26', borderColor: color }]}>
-                  <Text style={[s.iconText, { color }]}>{icons[item] && !group ? icons[item] : item[0]}</Text>
+                  <Text style={[s.iconText, { color }]}>{grid ? item[0] : icons[item] || sectionIcons[item]}</Text>
                 </View>
-                <Text style={[s.name, !group && s.nameFull]}>{item}</Text>
-                {!group && <Text style={s.arrow}>›</Text>}
+                <Text style={[s.name, !grid && s.nameFull]}>{item}</Text>
+                {!grid && <Text style={s.arrow}>›</Text>}
               </Pressable>
             );
           })}
         </View>
+        {section && <Text style={s.empty}>এখানে শিগগিরই ফাইল যোগ হবে।</Text>}
       </ScrollView>
     </View>
   );
@@ -116,5 +135,6 @@ const s = StyleSheet.create({
   iconText: { fontSize: 22, fontWeight: 'bold' },
   name: { color: '#fff', fontSize: 16, marginTop: 12 },
   nameFull: { flex: 1, fontSize: 19, marginTop: 0, marginLeft: 14 },
+  empty: { color: '#94a3b8', fontSize: 16, textAlign: 'center', marginTop: 24 },
   arrow: { color: '#d4af37', fontSize: 28 },
 });
