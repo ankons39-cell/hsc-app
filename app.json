@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "HSC SSC All-in-One",
+    "slug": "hsc-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.ankons.hscapp"
+    }
+  }
+}
