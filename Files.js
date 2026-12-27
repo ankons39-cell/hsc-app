@@ -1,7 +1,46 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 const URL = 'https://ankons39-cell.github.io/hsc-content/manifest.json';
+
+function Quiz({ questions }) {
+  const [picked, setPicked] = useState({});
+  const done = Object.keys(picked).length;
+  const score = questions.filter((q, i) => picked[i] === q.answer).length;
+
+  return (
+    <View>
+      {questions.map((q, i) => (
+        <View key={i} style={s.question}>
+          <Text style={s.body}>{i + 1}. {q.q}</Text>
+          {q.options.map((option, j) => {
+            const answered = picked[i] !== undefined;
+            const right = answered && j === q.answer;
+            const wrong = picked[i] === j && j !== q.answer;
+            return (
+              <Pressable
+                key={j}
+                disabled={answered}
+                onPress={() => setPicked({ ...picked, [i]: j })}
+                style={[s.option, right && s.right, wrong && s.wrong]}
+              >
+                <Text style={s.body}>{option}{right ? '  ✓' : ''}{wrong ? '  ✗' : ''}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
+      {done === questions.length && (
+        <View>
+          <Text style={s.score}>স্কোর: {score} / {questions.length}</Text>
+          <Pressable style={s.option} onPress={() => setPicked({})}>
+            <Text style={s.again}>আবার পরীক্ষা দাও</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
 
 export default function Files({ level, subject, section }) {
   const [items, setItems] = useState(null);
@@ -25,7 +64,7 @@ export default function Files({ level, subject, section }) {
   return found.map((i) => (
     <View key={i.id} style={s.card}>
       <Text style={s.title}>{i.title}</Text>
-      <Text style={s.body}>{i.text}</Text>
+      {i.questions ? <Quiz questions={i.questions} /> : <Text style={s.body}>{i.text}</Text>}
     </View>
   ));
 }
@@ -35,4 +74,10 @@ const s = StyleSheet.create({
   card: { backgroundColor: '#121a2f', borderRadius: 20, padding: 18, marginBottom: 12, borderWidth: 1, borderColor: '#d4af37' },
   title: { color: '#f5d77a', fontSize: 18, fontWeight: 'bold', marginBottom: 12 },
   body: { color: '#e2e8f0', fontSize: 16, lineHeight: 26 },
+  question: { marginBottom: 18 },
+  option: { padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#334155', marginTop: 8 },
+  right: { backgroundColor: '#14532d', borderColor: '#34d399' },
+  wrong: { backgroundColor: '#7f1d1d', borderColor: '#fb7185' },
+  score: { color: '#f5d77a', fontSize: 22, fontWeight: 'bold', textAlign: 'center', marginVertical: 8 },
+  again: { color: '#f5d77a', fontSize: 16, textAlign: 'center' },
 });
