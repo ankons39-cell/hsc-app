@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 
 const groups = ['বিজ্ঞান', 'মানবিক', 'ব্যবসায় শিক্ষা'];
 
@@ -17,6 +17,10 @@ const subjects = {
     'ব্যবসায় শিক্ষা': ['হিসাববিজ্ঞান', 'ব্যবসায় সংগঠন ও ব্যবস্থাপনা', 'ফিন্যান্স, ব্যাংকিং ও বিমা', 'উৎপাদন ব্যবস্থাপনা ও বিপণন'],
   },
 };
+
+const colors = ['#38bdf8', '#a78bfa', '#34d399', '#fb7185', '#fbbf24', '#2dd4bf'];
+
+const icons = { SSC: '🎓', HSC: '🏛️', 'বিজ্ঞান': '🔬', 'মানবিক': '🌍', 'ব্যবসায় শিক্ষা': '💼' };
 
 export default function App() {
   const [level, setLevel] = useState(null);
@@ -45,37 +49,67 @@ export default function App() {
     heading = level + ' • বিভাগ বাছাই করো';
   }
   if (group) {
-    items = [...subjects[level].common, ...subjects[level][group]];
+    items = [...subjects[level].common, ...subjects[level][group]].flatMap((name) => {
+      const two = level === 'HSC' ? name !== 'আইসিটি' : name === 'বাংলা' || name === 'ইংরেজি';
+      return two ? [name + ' ১ম পত্র', name + ' ২য় পত্র'] : [name];
+    });
     choose = null;
     heading = level + ' • ' + group;
   }
 
   return (
     <View style={s.screen}>
-      <Text style={s.title}>HSC + SSC All-in-One</Text>
-      <Text style={s.heading}>{heading}</Text>
-      <ScrollView key={heading}>
-        {items.map((item) => (
-          <Pressable key={item} style={s.card} onPress={() => choose && choose(item)}>
-            <Text style={s.name}>{item}</Text>
-          </Pressable>
-        ))}
+      <StatusBar barStyle="light-content" />
+      <ScrollView key={heading} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         {level && (
           <Pressable style={s.back} onPress={goBack}>
-            <Text style={s.backText}>← পেছনে যাও</Text>
+            <Text style={s.backText}>‹  পেছনে</Text>
           </Pressable>
         )}
+        <View style={s.hero}>
+          <View style={s.circle} />
+          <Text style={s.badge}>★ PREMIUM LEARNING</Text>
+          <Text style={s.title}>HSC + SSC</Text>
+          <Text style={s.subtitle}>All-in-One</Text>
+        </View>
+        <Text style={s.heading}>{heading}</Text>
+        <View style={s.grid}>
+          {items.map((item, i) => {
+            const color = colors[i % colors.length];
+            return (
+              <Pressable
+                key={item}
+                onPress={() => choose && choose(item)}
+                style={({ pressed }) => [s.card, group ? s.half : s.full, pressed && s.pressed]}
+              >
+                <View style={[s.icon, { backgroundColor: color + '26', borderColor: color }]}>
+                  <Text style={[s.iconText, { color }]}>{icons[item] && !group ? icons[item] : item[0]}</Text>
+                </View>
+                <Text style={[s.name, !group && s.nameFull]}>{item}</Text>
+                {!group && <Text style={s.arrow}>›</Text>}
+              </Pressable>
+            );
+          })}
+        </View>
       </ScrollView>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#0f172a', paddingTop: 48, paddingHorizontal: 16 },
-  title: { color: '#facc15', fontSize: 22, fontWeight: 'bold', marginBottom: 8 },
-  heading: { color: '#94a3b8', fontSize: 16, marginBottom: 16 },
-  card: { backgroundColor: '#1e293b', padding: 18, borderRadius: 14, marginBottom: 10 },
-  name: { color: '#fff', fontSize: 18 },
-  back: { padding: 18, marginBottom: 24, alignItems: 'center' },
-  backText: { color: '#facc15', fontSize: 16 },
-});
+  screen: { flex: 1, backgroundColor: '#080d1a' },
+  content: { paddingTop: 48, paddingHorizontal: 16, paddingBottom: 90 },
+  back: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: '#d4af37', marginBottom: 12 },
+  backText: { color: '#f5d77a', fontSize: 15 },
+  hero: { backgroundColor: '#15103a', borderRadius: 24, padding: 22, borderWidth: 1, borderColor: '#d4af37', overflow: 'hidden' },
+  circle: { position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: '#6d28d9', opacity: 0.35, right: -40, top: -60 },
+  badge: { color: '#f5d77a', fontSize: 11, letterSpacing: 2, marginBottom: 10 },
+  title: { color: '#fff', fontSize: 32, fontWeight: 'bold' },
+  subtitle: { color: '#f5d77a', fontSize: 22, fontWeight: '300' },
+  heading: { color: '#cbd5e1', fontSize: 16, marginTop: 22, marginBottom: 14 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  card: { backgroundColor: '#121a2f', borderRadius: 20, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#26324f' },
+  full: { width: '100%', flexDirection: 'row', alignItems: 'center' },
+  half: { width: '48.5%', minHeight: 130 },
+  pressed: { opacity: 0.7, transform: [{ scale: 0.97 }] },
+  icon: { width: 48, height: 48, borderRadius: 15
