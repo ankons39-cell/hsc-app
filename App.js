@@ -112,4 +112,9 @@ const s = StyleSheet.create({
   full: { width: '100%', flexDirection: 'row', alignItems: 'center' },
   half: { width: '48.5%', minHeight: 130 },
   pressed: { opacity: 0.7, transform: [{ scale: 0.97 }] },
-  icon: { width: 48, height: 48, borderRadius: 15
+  icon: { width: 48, height: 48, borderRadius: 15, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  iconText: { fontSize: 22, fontWeight: 'bold' },
+  name: { color: '#fff', fontSize: 16, marginTop: 12 },
+  nameFull: { flex: 1, fontSize: 19, marginTop: 0, marginLeft: 14 },
+  arrow: { color: '#d4af37', fontSize: 28 },
+});
