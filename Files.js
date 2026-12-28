@@ -44,6 +44,7 @@ export function Quiz({ questions, practice }) {
                 onPress={() => {
                   setPicked({ ...picked, [i]: j });
                   update((d) => {
+                    d.stats = { ...d.stats, [q.q]: j === q.answer };
                     if (j !== q.answer) d.wrong[q.q] = q;
                     else if (practice) delete d.wrong[q.q];
                   });
