@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { File, Paths } from 'expo-file-system';
+import { load, update } from './store';
 
 const URL = 'https://ankons39-cell.github.io/hsc-content/manifest.json';
 
-function Quiz({ questions }) {
+export function Quiz({ questions, practice }) {
   const [picked, setPicked] = useState({});
   const done = Object.keys(picked).length;
   const score = questions.filter((q, i) => picked[i] === q.answer).length;
@@ -22,7 +23,13 @@ function Quiz({ questions }) {
               <Pressable
                 key={j}
                 disabled={answered}
-                onPress={() => setPicked({ ...picked, [i]: j })}
+                onPress={() => {
+                  setPicked({ ...picked, [i]: j });
+                  update((d) => {
+                    if (j !== q.answer) d.wrong[q.q] = q;
+                    else if (practice) delete d.wrong[q.q];
+                  });
+                }}
                 style={[s.option, right && s.right, wrong && s.wrong]}
               >
                 <Text style={s.body}>{option}{right ? '  ✓' : ''}{wrong ? '  ✗' : ''}</Text>
@@ -43,7 +50,33 @@ function Quiz({ questions }) {
   );
 }
 
-export default function Files({ level, subject, section }) {
+export function Card({ item }) {
+  const [marked, setMarked] = useState(false);
+
+  useEffect(() => {
+    load().then((d) => setMarked(d.marks.includes(item.id)));
+  }, []);
+
+  const toggle = () => {
+    setMarked(!marked);
+    update((d) => {
+      d.marks = d.marks.filter((id) => id !== item.id);
+      if (!marked) d.marks.push(item.id);
+    });
+  };
+
+  return (
+    <View style={s.card}>
+      <Pressable onPress={toggle}>
+        <Text style={s.mark}>{marked ? '★ বুকমার্ক করা' : '☆ বুকমার্ক'}</Text>
+      </Pressable>
+      <Text style={s.title}>{item.title}</Text>
+      {item.questions ? <Quiz questions={item.questions} /> : <Text style={s.body}>{item.text}</Text>}
+    </View>
+  );
+}
+
+export function useItems() {
   const [items, setItems] = useState(null);
   const [error, setError] = useState(false);
 
@@ -73,7 +106,13 @@ export default function Files({ level, subject, section }) {
     load();
   }, []);
 
-  if (error) return <Text style={s.info}>ইন্টারনেট চালু করে আবার চেষ্টা করুন।</Text>;
+  return { items, error };
+}
+
+export default function Files({ level, subject, section }) {
+  const { items, error } = useItems();
+
+  if (error && !items) return <Text style={s.info}>ইন্টারনেট চালু করে আবার চেষ্টা করুন।</Text>;
   if (!items) return <Text style={s.info}>লোড হচ্ছে...</Text>;
 
   const name = subject.replace(/ (১ম|২য়) পত্র$/, '');
@@ -81,12 +120,7 @@ export default function Files({ level, subject, section }) {
 
   if (!found.length) return <Text style={s.info}>এখানে শিগগিরই ফাইল যোগ হবে।</Text>;
 
-  return found.map((i) => (
-    <View key={i.id} style={s.card}>
-      <Text style={s.title}>{i.title}</Text>
-      {i.questions ? <Quiz questions={i.questions} /> : <Text style={s.body}>{i.text}</Text>}
-    </View>
-  ));
+  return found.map((i) => <Card key={i.id} item={i} />);
 }
 
 const s = StyleSheet.create({
@@ -94,6 +128,7 @@ const s = StyleSheet.create({
   card: { backgroundColor: '#121a2f', borderRadius: 20, padding: 18, marginBottom: 12, borderWidth: 1, borderColor: '#d4af37' },
   title: { color: '#f5d77a', fontSize: 18, fontWeight: 'bold', marginBottom: 12 },
   body: { color: '#e2e8f0', fontSize: 16, lineHeight: 26 },
+  mark: { color: '#f5d77a', fontSize: 15, textAlign: 'right', marginBottom: 8 },
   question: { marginBottom: 18 },
   option: { padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#334155', marginTop: 8 },
   right: { backgroundColor: '#14532d', borderColor: '#34d399' },
