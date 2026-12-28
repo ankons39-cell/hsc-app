@@ -116,8 +116,8 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#080d1a' },
-  content: { paddingTop: 48, paddingHorizontal: 16, paddingBottom: 90 },
+screen: { flex: 1, backgroundColor: '#080d1a', paddingTop: 40 },
+  content: { paddingTop: 8, paddingHorizontal: 16, paddingBottom: 90 },
   back: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: '#d4af37', marginBottom: 12 },
   backText: { color: '#f5d77a', fontSize: 15 },
   hero: { backgroundColor: '#15103a', borderRadius: 24, padding: 22, borderWidth: 1, borderColor: '#d4af37', overflow: 'hidden' },
