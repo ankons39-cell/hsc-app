@@ -9,11 +9,29 @@ export function Quiz({ questions, practice }) {
   const [picked, setPicked] = useState({});
   const done = Object.keys(picked).length;
   const score = questions.filter((q, i) => picked[i] === q.answer).length;
+  const [marks, setMarks] = useState({});
+
+  useEffect(() => {
+    load().then((d) => setMarks({ ...d.qmarks }));
+  }, []);
+
+  const toggle = async (q) => {
+    await update((d) => {
+      d.qmarks = { ...d.qmarks };
+      if (d.qmarks[q.q]) delete d.qmarks[q.q];
+      else d.qmarks[q.q] = q;
+    });
+    const d = await load();
+    setMarks({ ...d.qmarks });
+  };
 
   return (
     <View>
       {questions.map((q, i) => (
         <View key={i} style={s.question}>
+          <Pressable onPress={() => toggle(q)}>
+            <Text style={s.mark}>{marks[q.q] ? '★ বুকমার্ক করা' : '☆ বুকমার্ক'}</Text>
+          </Pressable>
           <Text style={s.body}>{i + 1}. {q.q}</Text>
           {q.options.map((option, j) => {
             const answered = picked[i] !== undefined;
@@ -67,9 +85,11 @@ export function Card({ item }) {
 
   return (
     <View style={s.card}>
-      <Pressable onPress={toggle}>
-        <Text style={s.mark}>{marked ? '★ বুকমার্ক করা' : '☆ বুকমার্ক'}</Text>
-      </Pressable>
+      {!item.questions && (
+        <Pressable onPress={toggle}>
+          <Text style={s.mark}>{marked ? '★ বুকমার্ক করা' : '☆ বুকমার্ক'}</Text>
+        </Pressable>
+      )}
       <Text style={s.title}>{item.title}</Text>
       {item.questions ? <Quiz questions={item.questions} /> : <Text style={s.body}>{item.text}</Text>}
     </View>
