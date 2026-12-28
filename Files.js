@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { File, Paths } from 'expo-file-system';
 
 const URL = 'https://ankons39-cell.github.io/hsc-content/manifest.json';
 
@@ -47,10 +48,29 @@ export default function Files({ level, subject, section }) {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetch(URL + '?t=' + Date.now())
-      .then((r) => r.json())
-      .then((d) => setItems(d.items))
-      .catch(() => setError(true));
+    const load = async () => {
+      const cache = new File(Paths.document, 'manifest.json');
+      let saved = false;
+      try {
+        if (cache.exists) {
+          setItems(JSON.parse(await cache.text()).items);
+          saved = true;
+        }
+      } catch (e) {}
+
+      try {
+        const response = await fetch(URL + '?t=' + Date.now());
+        if (!response.ok) throw new Error('download failed');
+        const text = await response.text();
+        const data = JSON.parse(text);
+        setItems(data.items);
+        if (!cache.exists) cache.create();
+        cache.write(text);
+      } catch (e) {
+        if (!saved) setError(true);
+      }
+    };
+    load();
   }, []);
 
   if (error) return <Text style={s.info}>ইন্টারনেট চালু করে আবার চেষ্টা করুন।</Text>;
