@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import Files from './Files';
 import Tools from './Tools';
+import Daily from './Daily';
 const groups = ['বিজ্ঞান', 'মানবিক', 'ব্যবসায় শিক্ষা'];
 
 const subjects = {
@@ -112,6 +113,7 @@ export default function App() {
         </View>
     {section && <Files level={level} subject={subject} section={section} />}
       {!level && <Tools />}
+{!level && <Daily />}
       </ScrollView>
     </View>
   );
