@@ -3,6 +3,7 @@ import { BackHandler, Pressable, ScrollView, StatusBar, StyleSheet, Text, View }
 import Files from './Files';
 import Tools from './Tools';
 import Daily from './Daily';
+import Score from './Score';
 const groups = ['বিজ্ঞান', 'মানবিক', 'ব্যবসায় শিক্ষা'];
 
 const subjects = {
@@ -114,6 +115,7 @@ export default function App() {
     {section && <Files level={level} subject={subject} section={section} />}
       {!level && <Tools />}
 {!level && <Daily />}
+<Score level={level} subject={subject} section={section} />
       </ScrollView>
     </View>
   );
